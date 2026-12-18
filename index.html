@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skiwetter Freizeitticket Tirol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fb,#0b1420);--card:light-dark(#fff,#111d2c);--ink:light-dark(#0c1b2a,#e8eef5);--mute:light-dark(#5b6b7c,#94a5b8);--line:light-dark(#dfe6ee,#22324a);--deep:#0b2a4a;--snow:light-dark(#3b82c4,#7fb8ec);--sun:light-dark(#e09a00,#f5bd3c);--acc:#d7263d;--bar:light-dark(#e8eef5,#1b2a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;padding:28px 0 22px;position:relative;overflow:hidden}
+header svg.mt{position:absolute;inset:auto 0 0 0;width:100%;height:70%;opacity:.22;pointer-events:none}
+header .wrap{position:relative}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 6px;font-stretch:80%;font-weight:800}
+.sub{color:#c6d6e8;margin:0 0 18px;max-width:70ch}
+#finding{font-size:clamp(18px,2.4vw,24px);font-weight:600;margin:0 0 18px;max-width:60ch}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.hl div{background:rgba(255,255,255,.08);border-radius:10px;padding:12px 14px}
+.hl b{display:block;font-size:30px;line-height:1.1;font-stretch:85%}
+.hl span{font-size:14px;color:#c6d6e8}
+.hl small{display:block;font-size:14px;font-weight:600}
+</style>
+<header>
+<svg class="mt" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300 L0 210 L120 140 L190 180 L300 60 L380 150 L460 110 L560 200 L680 40 L760 130 L850 90 L960 190 L1060 100 L1200 170 L1200 300Z" fill="#fff"/><path d="M300 60 L340 105 L318 100 L300 118 L282 98 L262 104Z M680 40 L722 90 L700 84 L680 104 L662 86 L640 92Z" fill="#cfe3f5"/></svg>
+<div class="wrap">
+<h1>Skiwetter Freizeitticket Tirol</h1>
+<p class="sub">Vorhersage für heute und die nächsten zwei Tage in allen Skigebieten mit Freizeitticket. Filtern und sortieren nach Temperatur, Wind, Sonne, Neuschnee und Schneehöhe.</p>
+<p id="finding">Lade Vorhersage …</p>
+<div class="hl" id="hl"></div>
+</div>
+</header>
+
+<style>
+.ctrl{background:var(--card);border-bottom:1px solid var(--line);padding:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.lbl{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px 22px;margin-top:14px}
+.filters label{display:block}
+.filters output{font-weight:700;float:right;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--deep);height:30px}
+input[type=search],select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.chk{display:flex!important;gap:8px;align-items:center;min-height:44px}
+.chk input{width:20px;height:20px}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+#status{font-size:14px;color:var(--mute)}
+</style>
+<section class="ctrl">
+<div class="wrap">
+<div class="row">
+<div><span class="lbl">Tag</span><div class="seg" id="days"></div></div>
+<div><span class="lbl">Höhe der Vorhersage</span><div class="seg" id="lvls">
+<button data-v="hi">Bergstation</button><button data-v="mid">Mitte</button><button data-v="lo">Tal</button></div></div>
+<div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="status"></span><button class="btn" id="reset">Filter zurücksetzen</button><button class="btn pri" id="reload">Aktualisieren</button></div>
+</div>
+<div class="filters">
+<label><span class="lbl">Suche</span><input type="search" id="q" placeholder="Skigebiet oder Ort"></label>
+<label><span class="lbl">Region</span><select id="reg"></select></label>
+<label><span class="lbl">Sortieren nach</span><select id="sortSel"></select></label>
+<label class="chk"><input type="checkbox" id="hideSmall"> Kleine Lifte ausblenden (&lt; 300 m Höhenunterschied)</label>
+<label><span class="lbl">Schneehöhe mind. <output id="o_minDepth"></output></span><input type="range" id="minDepth" min="0" max="300" step="5"></label>
+<label><span class="lbl">Neuschnee mind. <output id="o_minNew"></output></span><input type="range" id="minNew" min="0" max="60" step="1"></label>
+<label><span class="lbl">Sonnenstunden mind. <output id="o_minSun"></output></span><input type="range" id="minSun" min="0" max="27" step="0.5"></label>
+<label><span class="lbl">Windböen höchstens <output id="o_maxGust"></output></span><input type="range" id="maxGust" min="10" max="150" step="5"></label>
+<label><span class="lbl">Höchsttemperatur ab <output id="o_tMin"></output></span><input type="range" id="tMin" min="-30" max="20" step="1"></label>
+<label><span class="lbl">Höchsttemperatur bis <output id="o_tMax"></output></span><input type="range" id="tMax" min="-30" max="20" step="1"></label>
+</div>
+</div>
+</section>
+
+<style>
+main{padding:18px 0 30px}
+#count{color:var(--mute);font-size:14px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px}
+th{font-size:13px;font-weight:600;color:var(--mute);background:var(--card)}
+th button{border:0;background:none;padding:6px 0;cursor:pointer;font-weight:600;color:inherit;font-size:13px}
+th button[data-on]{color:var(--ink)}
+tbody tr.r{cursor:pointer}
+tbody tr.r:hover{background:var(--bar)}
+.nm{font-weight:700;display:block}
+.meta{font-size:13px;color:var(--mute)}
+.note{font-size:12px;color:var(--acc)}
+.cell{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:74px}
+.b{height:6px;border-radius:3px;background:var(--bar);width:100%;overflow:hidden}
+.b i{display:block;height:100%;border-radius:3px}
+.sn i{background:var(--snow)}.su i{background:var(--sun)}.de i{background:light-dark(#8aa9c7,#5d7fa3)}
+.ic{display:inline-flex;gap:2px}
+.cold{color:var(--snow)}.warm{color:var(--acc)}
+.dt td{background:var(--bg);white-space:normal;text-align:left}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.dg div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.dg h4{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+footer{color:var(--mute);font-size:13px;padding:0 0 30px}
+footer a{color:inherit}
+</style>
+<main>
+<div class="wrap">
+<p id="count"></p>
+<div class="scroll"><table id="tbl"><thead id="th"></thead><tbody id="tb"><tr><td colspan="10" class="empty">Lade Vorhersage von Open-Meteo …</td></tr></tbody></table></div>
+</div>
+</main>
+<footer><div class="wrap">
+<p>Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), Modell „best match“, auf die gewählte Höhe umgerechnet. Schneehöhe ist ein Modellwert und kann vom Pistenbericht deutlich abweichen. Liste der Skigebiete nach skiresort.info (Geltungsbereich Freizeitticket Tirol, Stand Dez. 2026); Koordinaten sind gerundet. Die Liste lässt sich oben im Script (RESORTS) anpassen. Klick auf eine Zeile zeigt alle drei Tage.</p>
+</div></footer>
+
+<script>
+{
+// Skigebiete: Name, Ort, Region, Koordinaten (ca.), Tal- und Bergstation (m)
+const RESORTS=[
+{n:'Silvretta Arena Ischgl',o:'Ischgl',g:'Paznaun',lat:46.99,lon:10.30,lo:1360,hi:2872,x:'Freizeitticket: max. 3 Besuche, nur Einstieg Ischgl'},
+{n:'Galtür – Silvapark',o:'Galtür',g:'Paznaun',lat:46.97,lon:10.17,lo:1600,hi:2300},
+{n:'Kappl',o:'Kappl',g:'Paznaun',lat:47.05,lon:10.38,lo:1175,hi:2690},
+{n:'Ski Arlberg',o:'St. Anton am Arlberg',g:'Arlberg',lat:47.14,lon:10.23,lo:1304,hi:2811},
+{n:'Obergurgl-Hochgurgl',o:'Obergurgl',g:'Ötztal',lat:46.86,lon:11.03,lo:1793,hi:3030},
+{n:'Kühtai',o:'Kühtai',g:'Sellraintal',lat:47.21,lon:11.02,lo:1938,hi:2520},
+{n:'Rangger Köpfl',o:'Oberperfuss',g:'Sellraintal',lat:47.23,lon:11.23,lo:820,hi:1930},
+{n:'Sonnenberglift Gries',o:'Gries im Sellrain',g:'Sellraintal',lat:47.20,lon:11.15,lo:1185,hi:1275},
+{n:'Stubaier Gletscher',o:'Neustift im Stubaital',g:'Stubai',lat:46.99,lon:11.12,lo:1695,hi:3210},
+{n:'Schlick 2000',o:'Fulpmes',g:'Stubai',lat:47.145,lon:11.30,lo:1000,hi:2240},
+{n:'Elfer',o:'Neustift',g:'Stubai',lat:47.10,lon:11.31,lo:981,hi:2080},
+{n:'Serles',o:'Mieders',g:'Stubai',lat:47.13,lon:11.38,lo:960,hi:1674},
+{n:'Sonnenberglift Milders',o:'Milders',g:'Stubai',lat:47.11,lon:11.29,lo:1037,hi:1149},
+{n:'Axamer Lizum',o:'Axams',g:'Innsbruck & Umgebung',lat:47.19,lon:11.30,lo:1560,hi:2340},
+{n:'Nordkette',o:'Innsbruck',g:'Innsbruck & Umgebung',lat:47.30,lon:11.38,lo:860,hi:2256},
+{n:'Patscherkofel',o:'Innsbruck-Igls',g:'Innsbruck & Umgebung',lat:47.215,lon:11.44,lo:1009,hi:1965},
+{n:'Muttereralm',o:'Mutters/Götzens',g:'Innsbruck & Umgebung',lat:47.21,lon:11.37,lo:897,hi:1804},
+{n:'Archenstadel',o:'Rinn',g:'Innsbruck & Umgebung',lat:47.25,lon:11.50,lo:918,hi:1004},
+{n:'Glungezer',o:'Tulfes',g:'Hall-Wattens',lat:47.24,lon:11.54,lo:950,hi:2304},
+{n:'Vögelsberg',o:'Wattens',g:'Hall-Wattens',lat:47.28,lon:11.60,lo:869,hi:974},
+{n:'Wildstättlift',o:'Wattenberg',g:'Hall-Wattens',lat:47.26,lon:11.60,lo:1200,hi:1317},
+{n:'Bergeralm',o:'Steinach am Brenner',g:'Wipptal',lat:47.08,lon:11.49,lo:1048,hi:2180},
+{n:'Trins',o:'Trins',g:'Wipptal',lat:47.08,lon:11.42,lo:1189,hi:1268},
+{n:'Rosshütte',o:'Seefeld',g:'Seefeld & Leutasch',lat:47.33,lon:11.21,lo:1230,hi:2064},
+{n:'Birkenlift/Geigenbühel',o:'Seefeld',g:'Seefeld & Leutasch',lat:47.32,lon:11.19,lo:1167,hi:1217},
+{n:'Katzenkopf',o:'Leutasch',g:'Seefeld & Leutasch',lat:47.37,lon:11.15,lo:1140,hi:1363},
+{n:'Kellerjoch',o:'Schwaz',g:'Silberregion Karwendel',lat:47.31,lon:11.74,lo:1352,hi:1887},
+{n:'Burglift',o:'Stans',g:'Silberregion Karwendel',lat:47.36,lon:11.71,lo:560,hi:690},
+{n:'Hüttegglift',o:'Weerberg',g:'Silberregion Karwendel',lat:47.27,lon:11.66,lo:1250,hi:1500},
+{n:'Schwannerlift',o:'Weerberg',g:'Silberregion Karwendel',lat:47.29,lon:11.67,lo:900,hi:1000,x:'laut skiresort.info vorübergehend geschlossen'},
+{n:'Kolsassberg',o:'Kolsassberg',g:'Silberregion Karwendel',lat:47.29,lon:11.64,lo:750,hi:810},
+{n:'Hochkössen (Unterberghorn)',o:'Kössen',g:'Kaiserwinkl',lat:47.65,lon:12.41,lo:613,hi:1688}
+];
+
+const DEF={day:0,lvl:'hi',q:'',reg:'',minDepth:0,minNew:0,minSun:0,maxGust:150,tMin:-30,tMax:20,hideSmall:false,sort:'snow',dir:-1,open:''};
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem('skiwetter-ft')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('skiwetter-ft',JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=(v,d=1)=>v==null||isNaN(v)?'–':v.toLocaleString('de-AT',{maximumFractionDigits:d,minimumFractionDigits:0});
+const nn=a=>a.filter(v=>v!=null&&!isNaN(v));
+const mx=a=>{a=nn(a);return a.length?Math.max(...a):null};
+const mn=a=>{a=nn(a);return a.length?Math.min(...a):null};
+const sm=a=>{a=nn(a);return a.length?a.reduce((s,v)=>s+v,0):null};
+const av=a=>{a=nn(a);return a.length?sm(a)/a.length:null};
+
+const COLS=[
+{k:'name',t:'Skigebiet'},
+{k:'code',t:'Wetter',ns:1},
+{k:'tmax',t:'Temp. min/max'},
+{k:'gust',t:'Wind/Böen km/h'},
+{k:'sun',t:'Sonne h'},
+{k:'snow',t:'Neuschnee cm'},
+{k:'depth',t:'Schneehöhe cm'},
+{k:'pp',t:'Niederschl. %'},
+{k:'frz',t:'0-Grad-Grenze m'},
+{k:'cloud',t:'Wolken 8–16 h'}
+];
+const SORTS=[['snow','Neuschnee'],['depth','Schneehöhe'],['sun','Sonnenstunden'],['tmax','Höchsttemperatur'],['tmin','Tiefsttemperatur'],['gust','Windböen'],['wind','Wind (Mittel max.)'],['pp','Niederschlagswahrsch.'],['frz','Nullgradgrenze'],['cloud','Bewölkung'],['hi','Höhe Bergstation'],['vert','Höhenunterschied'],['name','Name']];
+
+const cache={};
+let dates=[];
+
+function parse(x,r){
+  const D=x.daily,H=x.hourly;
+  const days=[0,1,2].map(d=>{
+    const ks=[];H.time.forEach((t,k)=>{if(t.startsWith(D.time[d]))ks.push(k)});
+    const dayK=ks.filter(k=>{const h=+H.time[k].slice(11,13);return h>=8&&h<=16});
+    const sd=mx(ks.map(k=>H.snow_depth?.[k]));
+    return {code:D.weather_code[d],tmax:D.temperature_2m_max[d],tmin:D.temperature_2m_min[d],
+      sun:D.sunshine_duration[d]==null?null:D.sunshine_duration[d]/3600,snow:D.snowfall_sum[d],prec:D.precipitation_sum[d],
+      pp:D.precipitation_probability_max[d],wind:D.wind_speed_10m_max[d],gust:D.wind_gusts_10m_max[d],
+      depth:sd==null?null:sd*100,frz:mx(ks.map(k=>H.freezing_level_height?.[k])),cloud:av(dayK.map(k=>H.cloud_cover?.[k]))};
+  });
+  const g=k=>days.map(d=>d[k]);
+  const agg={codes:g('code'),tmax:mx(g('tmax')),tmin:mn(g('tmin')),sun:sm(g('sun')),snow:sm(g('snow')),prec:sm(g('prec')),pp:mx(g('pp')),
+    wind:mx(g('wind')),gust:mx(g('gust')),depth:days[2].depth??days[1].depth??days[0].depth,frz:mx(g('frz')),cloud:av(g('cloud'))};
+  return {r,days,agg,elev:x.elevation};
+}
+
+async function load(lvl,force){
+  if(cache[lvl]&&!force)return cache[lvl];
+  const el=RESORTS.map(r=>lvl==='hi'?r.hi:lvl==='lo'?r.lo:Math.round((r.lo+r.hi)/2));
+  const p=new URLSearchParams({latitude:RESORTS.map(r=>r.lat).join(','),longitude:RESORTS.map(r=>r.lon).join(','),elevation:el.join(','),
+    daily:'weather_code,temperature_2m_max,temperature_2m_min,sunshine_duration,snowfall_sum,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max',
+    hourly:'snow_depth,freezing_level_height,cloud_cover',timezone:'Europe/Vienna',forecast_days:'3'});
+  const res=await fetch('https://api.open-meteo.com/v1/forecast?'+p);
+  if(!res.ok){let m='';try{m=(await res.json()).reason||''}catch(e){}throw new Error('HTTP '+res.status+(m?': '+m:''))}
+  let j=await res.json();if(!Array.isArray(j))j=[j];
+  dates=j[0].daily.time;
+  return cache[lvl]={rows:j.map((x,i)=>parse(x,RESORTS[i])),at:new Date()};
+}
+
+// Wetter-Symbole (SVG)
+const WTXT={0:'klar',1:'überwiegend klar',2:'teilweise bewölkt',3:'bedeckt',45:'Nebel',48:'Reifnebel',51:'leichter Niesel',53:'Niesel',55:'starker Niesel',56:'gefrierender Niesel',57:'gefrierender Niesel',61:'leichter Regen',63:'Regen',65:'starker Regen',66:'gefrierender Regen',67:'gefrierender Regen',71:'leichter Schneefall',73:'Schneefall',75:'starker Schneefall',77:'Schneegriesel',80:'Regenschauer',81:'Regenschauer',82:'heftige Regenschauer',85:'Schneeschauer',86:'starke Schneeschauer',95:'Gewitter',96:'Gewitter mit Hagel',99:'Gewitter mit Hagel'};
+function icon(c,s=26){
+  const sun='<circle cx="12" cy="12" r="5" fill="#f5b400"/><g stroke="#f5b400" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g>';
+  const cl=(y=0,col='#9aa9b9')=>`<path d="M7 ${17+y}a4 4 0 0 1 .4-8 5 5 0 0 1 9.6 1.3A3.4 3.4 0 0 1 17 ${17+y}z" fill="${col}"/>`;
+  let b;
+  if(c<=1)b=sun;
+  else if(c===2)b='<g transform="translate(-3 -4) scale(.8)">'+sun+'</g>'+cl(2);
+  else if(c===3)b=cl(0,'#8796a6');
+  else if(c===45||c===48)b='<g stroke="#9aa9b9" stroke-width="2" stroke-linecap="round"><path d="M3 9h18M5 13h14M3 17h18"/></g>';
+  else if([71,73,75,77,85,86].includes(c))b=cl(-3)+'<g fill="#3b82c4"><circle cx="8" cy="18" r="1.6"/><circle cx="12" cy="21" r="1.6"/><circle cx="16" cy="18" r="1.6"/></g>';
+  else if(c>=95)b=cl(-3,'#6f7d8c')+'<path d="M12 15l-3 5h3l-1 4 4-6h-3l1-3z" fill="#f5b400"/>';
+  else b=cl(-3)+'<g stroke="#3b82c4" stroke-width="2" stroke-linecap="round"><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></g>';
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" role="img" aria-label="${esc(WTXT[c]||'')}"><title>${esc(WTXT[c]||'')}</title>${b}</svg>`;
+}
+
+const dayName=i=>{
+  if(i===3)return '3 Tage';
+  const d=dates[i]?new Date(dates[i]+'T12:00'):null;
+  const base=['Heute','Morgen','Übermorgen'][i];
+  return d?base+' '+d.toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'numeric'}):base;
+};
+const vals=row=>S.day===3?row.agg:row.days[S.day];
+const sortVal=(row,k)=>{const v=vals(row);if(k==='name')return row.r.n;if(k==='hi')return row.r.hi;if(k==='vert')return row.r.hi-row.r.lo;if(k==='code')return v.snow;return v[k]};
+
+function drawDays(){
+  $('days').innerHTML=[0,1,2,3].map(i=>`<button data-v="${i}" aria-pressed="${S.day===i}">${esc(dayName(i))}</button>`).join('');
+}
+function syncCtrls(){
+  for(const b of $('lvls').children)b.setAttribute('aria-pressed',b.dataset.v===S.lvl);
+  for(const id of ['q','reg','minDepth','minNew','minSun','maxGust','tMin','tMax'])$(id).value=S[id];
+  $('hideSmall').checked=S.hideSmall;$('sortSel').value=S.sort;
+  outs();
+}
+function outs(){
+  $('o_minDepth').textContent=S.minDepth+' cm';$('o_minNew').textContent=S.minNew+' cm';
+  $('o_minSun').textContent=f1(+S.minSun)+' h';$('o_maxGust').textContent=+S.maxGust>=150?'egal':S.maxGust+' km/h';
+  $('o_tMin').textContent=+S.tMin<=-30?'egal':S.tMin+' °C';$('o_tMax').textContent=+S.tMax>=20?'egal':S.tMax+' °C';
+}
+
+let data=null;
+function render(){
+  if(!data)return;
+  const q=S.q.trim().toLowerCase();
+  let rows=data.rows.filter(row=>{
+    const v=vals(row),r=row.r;
+    if(q&&!(r.n+' '+r.o+' '+r.g).toLowerCase().includes(q))return false;
+    if(S.reg&&r.g!==S.reg)return false;
+    if(S.hideSmall&&r.hi-r.lo<300)return false;
+    if(+S.minDepth>0&&!((v.depth??-1)>=+S.minDepth))return false;
+    if(+S.minNew>0&&!((v.snow??-1)>=+S.minNew))return false;
+    if(+S.minSun>0&&!((v.sun??-1)>=+S.minSun))return false;
+    if(+S.maxGust<150&&!((v.gust??999)<=+S.maxGust))return false;
+    if(+S.tMin>-30&&!((v.tmax??-99)>=+S.tMin))return false;
+    if(+S.tMax<20&&!((v.tmax??99)<=+S.tMax))return false;
+    return true;
+  });
+  rows.sort((a,b)=>{const x=sortVal(a,S.sort),y=sortVal(b,S.sort);
+    if(typeof x==='string')return x.localeCompare(y,'de')*(S.dir===-1?-1:1)*-1;
+    return ((x??-1e9)-(y??-1e9))*S.dir||a.r.n.localeCompare(b.r.n,'de')});
+
+  $('th').innerHTML='<tr>'+COLS.map(c=>{
+    const on=S.sort===c.k||(c.k==='tmax'&&S.sort==='tmin');
+    return `<th>${c.ns?esc(c.t):`<button data-k="${c.k}" ${on?'data-on':''} aria-label="Sortieren nach ${esc(c.t)}">${esc(c.t)}${on?(S.dir===-1?' ↓':' ↑'):''}</button>`}</th>`}).join('')+'</tr>';
+
+  const all=data.rows.map(vals);
+  const mxS=Math.max(1,...nn(all.map(v=>v.snow))),mxD=Math.max(1,...nn(all.map(v=>v.depth))),mxU=S.day===3?27:9;
+  const bar=(v,m,c)=>`<span class="b ${c}"><i style="width:${v==null?0:Math.min(100,v/m*100)}%"></i></span>`;
+  const tc=t=>t==null?'':t<=-10?'cold':t>=5?'warm':'';
+
+  $('tb').innerHTML=rows.length?rows.map(row=>{
+    const v=vals(row),r=row.r,id=r.n;
+    const codes=S.day===3?v.codes:[v.code];
+    const main=`<tr class="r" data-id="${esc(id)}" aria-expanded="${S.open===id}">
+<td><span class="nm">${esc(r.n)}</span><span class="meta">${esc(r.o)} · ${r.lo}–${r.hi} m</span>${r.x?`<span class="note" style="display:block">${esc(r.x)}</span>`:''}</td>
+<td><span class="ic">${codes.map(c=>icon(c,S.day===3?22:28)).join('')}</span></td>
+<td><span class="${tc(v.tmin)}">${f1(v.tmin)}°</span> / <b class="${tc(v.tmax)}">${f1(v.tmax)}°</b></td>
+<td>${f1(v.wind,0)} / <b>${f1(v.gust,0)}</b></td>
+<td><span class="cell"><b>${f1(v.sun)}</b>${bar(v.sun,mxU,'su')}</span></td>
+<td><span class="cell"><b>${f1(v.snow)}</b>${bar(v.snow,mxS,'sn')}</span></td>
+<td><span class="cell"><b>${f1(v.depth,0)}</b>${bar(v.depth,mxD,'de')}</span></td>
+<td>${f1(v.pp,0)}</td>
+<td>${f1(v.frz==null?null:Math.round(v.frz/50)*50,0)}</td>
+<td>${v.cloud==null?'–':f1(v.cloud,0)+' %'}</td></tr>`;
+    if(S.open!==id)return main;
+    return main+`<tr class="dt"><td colspan="10"><div class="dg">${row.days.map((d,i)=>`<div><h4>${icon(d.code,24)} ${esc(dayName(i))}</h4>
+${esc(WTXT[d.code]||'')}<br>Temperatur ${f1(d.tmin)}° bis ${f1(d.tmax)}° · Wind ${f1(d.wind,0)}, Böen ${f1(d.gust,0)} km/h<br>
+Sonne ${f1(d.sun)} h · Wolken ${f1(d.cloud,0)} %<br>Neuschnee ${f1(d.snow)} cm · Niederschlag ${f1(d.prec)} mm (${f1(d.pp,0)} %)<br>
+Schneehöhe ${f1(d.depth,0)} cm · Nullgradgrenze ${f1(d.frz==null?null:Math.round(d.frz/50)*50,0)} m</div>`).join('')}</div>
+<p class="meta" style="margin:8px 0 0">Vorhersage für ${row.elev!=null?f1(row.elev,0)+' m':'gewählte Höhe'} · ${r.lat.toFixed(2)}° N, ${r.lon.toFixed(2)}° O</p></td></tr>`;
+  }).join(''):'<tr><td colspan="10" class="empty">Kein Skigebiet passt zu den Filtern.</td></tr>';
+
+  $('count').textContent=`${rows.length} von ${data.rows.length} Skigebieten · ${dayName(S.day)} · Vorhersage für ${({hi:'Bergstation',mid:'mittlere Höhe',lo:'Talstation'})[S.lvl]}`;
+  highlights(rows);
+}
+
+function highlights(rows){
+  const src=rows.length?rows:data.rows;
+  const best=(k,dir)=>src.filter(r=>vals(r)[k]!=null).sort((a,b)=>(vals(b)[k]-vals(a)[k])*dir)[0];
+  const s=best('sun',1),n=best('snow',1),d=best('depth',1),w=best('gust',-1);
+  const items=[[s,'sun','h Sonne',1],[n,'snow','cm Neuschnee',1],[d,'depth','cm Schneehöhe',0],[w,'gust','km/h Böen (ruhigster Ort)',0]];
+  $('hl').innerHTML=items.map(([r,k,l,dg])=>r?`<div><b>${f1(vals(r)[k],dg)}</b><span>${esc(l)}</span><small>${k==='snow'&&vals(r)[k]<0.5?'nirgends nennenswert':esc(r.r.n)}</small></div>`:'').join('');
+  const when=S.day===3?'In den nächsten drei Tagen':dayName(S.day).split(' ')[0];
+  let t;
+  if(n&&vals(n).snow>=1)t=`${when}: bis zu ${f1(vals(n).snow)} cm Neuschnee in ${n.r.n}, die meiste Sonne gibt es in ${s.r.n}.`;
+  else if(s)t=`${when} kein nennenswerter Neuschnee – die meiste Sonne gibt es in ${s.r.n} (${f1(vals(s).sun)} h).`;
+  else t='';
+  $('finding').textContent=t;
+}
+
+async function refresh(force){
+  $('status').textContent='Lade Vorhersage …';
+  try{
+    data=await load(S.lvl,force);
+    drawDays();
+    $('status').textContent='Stand '+data.at.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+    render();
+  }catch(e){
+    $('status').textContent='';
+    $('finding').textContent='Die Vorhersage konnte nicht geladen werden.';
+    $('tb').innerHTML=`<tr><td colspan="10" class="empty">Fehler beim Abruf von Open-Meteo (${esc(e.message)}). Internetverbindung prüfen und „Aktualisieren“ drücken.</td></tr>`;
+  }
+}
+
+// Steuerung aufbauen
+$('reg').innerHTML='<option value="">Alle Regionen</option>'+[...new Set(RESORTS.map(r=>r.g))].sort((a,b)=>a.localeCompare(b,'de')).map(g=>`<option>${esc(g)}</option>`).join('');
+$('sortSel').innerHTML=SORTS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
+drawDays();syncCtrls();
+
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.day=+b.dataset.v;drawDays();save();render()});
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lvl=b.dataset.v;syncCtrls();save();refresh()});
+for(const id of ['q','reg','minDepth','minNew','minSun','maxGust','tMin','tMax'])
+  $(id).addEventListener('input',()=>{S[id]=$(id).type==='range'?+$(id).value:$(id).value;outs();save();render()});
+$('hideSmall').addEventListener('change',()=>{S.hideSmall=$('hideSmall').checked;save();render()});
+const defDir=k=>['name','gust','wind','pp','cloud'].includes(k)?1:-1;
+$('sortSel').addEventListener('change',()=>{S.sort=$('sortSel').value;S.dir=defDir(S.sort);save();render()});
+$('th').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(S.sort===k)S.dir*=-1;else{S.sort=k;S.dir=defDir(k)}$('sortSel').value=S.sort;save();render()});
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.r');if(!tr)return;S.open=S.open===tr.dataset.id?'':tr.dataset.id;save();render()});
+$('reset').addEventListener('click',()=>{S={...DEF,day:S.day,lvl:S.lvl};syncCtrls();save();render()});
+$('reload').addEventListener('click',()=>refresh(true));
+
+refresh();
+}
+</script>
+</body>
+</html>
